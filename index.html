@@ -620,16 +620,15 @@ function showResult(data, jobId) {
   pollStatus.textContent = '';
   rSub.textContent = `${selectedFile?.name || 'File'} cleaned successfully.`;
 
-  // Extract stats — handle whatever structure your report_dict has
-  const s   = data.summary || {};
-  const pro = s.data_profiling  || s.profiling        || {};
-  const qua = s.data_quality    || s.quality_summary  || s.quality || {};
-  const pip = s.pipeline_summary || {};
+  // report_dict shape: { dataset_shape:[rows,cols], clean_shape:[rows,cols],
+  //                      health_score: number, stats:{...}, quality_report:{...} }
+  const s = data.summary || {};
+  const cleanShape = s.clean_shape || [];
 
-  const rows  = pro.row_count     ?? pip.total_rows    ?? pip.rows    ?? '—';
-  const cols  = pro.column_count  ?? pip.total_columns ?? pip.columns ?? '—';
-  let score   = qua.overall_quality_score ?? qua.health_score ?? qua.quality_score ?? '—';
-  if (typeof score === 'number') score = score.toFixed(1) + '%';
+  const rows  = cleanShape[0] ?? '—';
+  const cols  = cleanShape[1] ?? '—';
+  let score   = s.health_score ?? '—';
+  if (typeof score === 'number') score = score.toFixed(1);
 
   sRows.textContent  = rows;
   sCols.textContent  = cols;
